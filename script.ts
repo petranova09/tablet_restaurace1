@@ -1,226 +1,154 @@
 import { MenuData, menuData } from './data';
 
-// =========================================
-// ABSTRAKTNÍ TŘÍDY A POTOMCI (script.ts)
-// =========================================
-
 /**
- * Abstraktní bázová třída pro všechny položky v menu.
- * Ukazuje využití abstrakce a zapouzdření (protected).
+ * ABSTRAKTNÍ BÁZOVÁ TŘÍDA
+ * Slouží jako šablona pro všechny položky v menu. 
+ * Nelze z ní vytvořit objekt (proto abstract).
  */
 abstract class MenuItem {
-  protected name: string;
-  protected basePrice: number;
-
-  constructor(name: string, basePrice: number) {
-    // Validace dat při vytváření instance
-    if (!name || name.trim().length === 0) {
-      throw new Error("Název nesmí být prázdný.");
-    }
-    if (basePrice <= 0) {
-      throw new Error("Cena musí být větší než 0.");
-    }
-
-    this.name = name;
-    this.basePrice = basePrice;
+  // protected znamená, že k datům můžou i potomci, ale zvenku jsou schovaná (zapouzdření)
+  constructor(protected name: string, protected basePrice: number) {
+    // Jednoduchá validace dat
+    if (name === "") throw new Error("Položka musí mít název!");
+    if (basePrice <= 0) throw new Error("Cena musí být kladné číslo!");
   }
 
-  public getName(): string {
-    return this.name;
-  }
-
-  // Abstraktní metody, které musí implementovat potomci (předpis pro výpočty)
+  // Tyto metody musí každý potomek povinně implementovat po svém
   public abstract getPrice(): number;
   public abstract getInfo(): string;
 }
 
 /**
- * Konkrétní potomek pro Jídlo.
+ * TŘÍDA PRO JÍDLO A POLÉVKY
+ * Dědí z MenuItem a přidává logiku obědových slev.
  */
 class Food extends MenuItem {
-  private isLunch: boolean;
-
-  constructor(name: string, basePrice: number, isLunch: boolean) {
-    super(name, basePrice);
-    this.isLunch = isLunch;
+  constructor(name: string, price: number, private isLunch: boolean) {
+    super(name, price); // Voláme konstruktor rodiče
   }
 
-  /**
-   * Specifická implementace výpočtu ceny (polymorfismus).
-   * Obědová menu mají 10% slevu.
-   */
+  // Výpočet ceny: Pokud je to oběd, dáváme automaticky slevu 10 %
   public getPrice(): number {
     return this.isLunch ? this.basePrice * 0.9 : this.basePrice;
   }
 
-  public isLunchMenu(): boolean {
-    return this.isLunch;
-  }
-
   public getInfo(): string {
-    return ` Jídlo: ${this.name} ${this.isLunch ? '(Obědové menu)' : ''}`;
+    const prefix = this.basePrice < 70 ? " Polévka" : " Jídlo";
+    return `${prefix}: ${this.name}`;
   }
 }
 
 /**
- * Konkrétní potomek pro Nápoj.
+ * TŘÍDA PRO NÁPOJE A APERITIVY
+ * Dědí z MenuItem a řeší příplatky za objem.
  */
 class Drink extends MenuItem {
-  private volume: number;
-
-  constructor(name: string, basePrice: number, volume: number) {
-    super(name, basePrice);
-    // Validace specifická pro nápoj
-    if (volume <= 0) {
-      throw new Error("Objem musí být větší než 0.");
-    }
-    this.volume = volume;
+  constructor(name: string, price: number, private volume: number) {
+    super(name, price);
   }
 
-  /**
-   * Specifická implementace výpočtu ceny (polymorfismus).
-   * Nápoje nad 0.4l mají ekologický příplatek za kelímek 5 Kč.
-   */
+  // Výpočet ceny: Velké nápoje nad 0.4l mají příplatek 5 Kč (např. ekologie/kelímek)
   public getPrice(): number {
     return this.volume > 0.4 ? this.basePrice + 5 : this.basePrice;
   }
 
   public getInfo(): string {
-    return ` Nápoj: ${this.name} (${this.volume}l)`;
+    const prefix = this.name.includes("Aperol") || this.name.includes("Gin") ? " Drink" : " Pití";
+    return `${prefix}: ${this.name} (${this.volume}l)`;
   }
 }
-
-// =========================================
-// POMOCNÉ TŘÍDY PRO OBJEDNÁVKU
-// =========================================
 
 /**
- * Třída reprezentující jednu konkrétní položku v objednávce (včetně množství).
+ * POMOCNÁ TŘÍDA PRO POLOŽKU V KOŠÍKU
+ * Spojuje konkrétní produkt s množstvím, které si host objednal.
  */
 class OrderItem {
-  private item: MenuItem;
-  private quantity: number;
-
-  constructor(item: MenuItem, quantity: number) {
-    if (quantity <= 0) {
-      throw new Error("Množství musí být větší než 0.");
-    }
-    this.item = item;
-    this.quantity = quantity;
+  constructor(public item: MenuItem, public quantity: number) {
+    if (quantity <= 0) throw new Error("Množství musí být aspoň 1 ks!");
   }
 
-  public getTotalPrice(): number {
+  // Pomocná metoda pro výpočet ceny za více kusů
+  public getSubtotal(): number {
     return this.item.getPrice() * this.quantity;
-  }
-
-  public getItem(): MenuItem {
-    return this.item;
-  }
-
-  public getQuantity(): number {
-    return this.quantity;
   }
 }
 
-// --- PLATBY ---
-
+/**
+ * TŘÍDA PRO PLATBY
+ * Ukázka další abstrakce - je jedno, jak platíme, hlavně že metoda pay() existuje.
+ */
 abstract class Payment {
-  protected amount: number;
-
-  constructor(amount: number) {
-    if (amount <= 0) {
-      throw new Error("Částka k platbě musí být větší než 0.");
-    }
-    this.amount = amount;
-  }
-
-  public abstract processPayment(): string;
+  constructor(protected amount: number) {}
+  public abstract pay(): void;
 }
 
 class CashPayment extends Payment {
-  public processPayment(): string {
-    return ` Platba hotově přijata: ${this.amount.toFixed(2)} Kč`;
+  public pay(): void {
+    console.log(`>>> HOTOVOSTNÍ PLATBA: Přijato ${this.amount.toFixed(2)} Kč`);
   }
 }
 
 class CardPayment extends Payment {
-  public processPayment(): string {
-    return ` Platba kartou akceptována: ${this.amount.toFixed(2)} Kč`;
+  public pay(): void {
+    console.log(`>>> PLATBA KARTOU: Autorizováno ${this.amount.toFixed(2)} Kč`);
   }
 }
 
 /**
- * Třída pro celkovou objednávku. Shromažďuje položky a řeší platbu.
+ * TŘÍDA PRO CELOU OBJEDNÁVKU
+ * Spravuje seznam položek a umí vypsat účtenku.
  */
 class Order {
-  private items: OrderItem[] = [];
-  private payment: Payment | null = null;
+  private list: OrderItem[] = [];
 
-  public addItem(item: OrderItem): void {
-    this.items.push(item);
+  // Metoda pro přidání věci do objednávky
+  public add(item: MenuItem, count: number): void {
+    this.list.push(new OrderItem(item, count));
   }
 
-  public getTotalPrice(): number {
-    return this.items.reduce((sum, i) => sum + i.getTotalPrice(), 0);
+  // Sečte ceny všech položek v seznamu
+  public getTotal(): number {
+    return this.list.reduce((sum, current) => sum + current.getSubtotal(), 0);
   }
 
-  public setPayment(payment: Payment): void {
-    this.payment = payment;
-  }
-
-  public printOrder(): void {
-    console.log("\n===== NOVÁ OBJEDNÁVKA =====");
-    for (const item of this.items) {
-      console.log(
-        `- ${item.getItem().getInfo()} | ${item.getQuantity()}x | Cena: ${item.getTotalPrice().toFixed(2)} Kč`
-      );
-    }
-    console.log("---------------------------");
-    console.log(`CELKEM K ÚHRADĚ: ${this.getTotalPrice().toFixed(2)} Kč`);
-    
-    if (this.payment) {
-      console.log(this.payment.processPayment());
-    } else {
-      console.log(" Objednávka zatím nebyla zaplacena.");
-    }
-  }
-
-  public getItems(): OrderItem[] {
-    return this.items;
+  // Vypíše přehledně celou objednávku do konzole
+  public show(): void {
+    console.log("\n==============================");
+    console.log("       HOSTINEC NA HUSE        ");
+    console.log("==============================");
+    this.list.forEach(i => {
+      console.log(`${i.item.getInfo()}`);
+      console.log(`  ${i.quantity} ks x ${i.item.getPrice().toFixed(2)} Kč = ${i.getSubtotal().toFixed(2)} Kč`);
+    });
+    console.log("------------------------------");
+    console.log(`CELKEM K ÚHRADĚ: ${this.getTotal().toFixed(2)} Kč`);
+    console.log("==============================\n");
   }
 }
 
-// =========================================
-// OŽIVENÍ DAT A TESTOVÁNÍ V KONZOLI
-// =========================================
+// =========================================================
+// SPUŠTĚNÍ A TESTOVÁNÍ (Oživování dat)
+// =========================================================
 
-// 1. Zpracování dat z číselníku (oživení objektů)
-const menuItems: MenuItem[] = [];
+// 1. Převedeme surová data z data.ts na skutečné objekty našich tříd
+// Tomuto se říká "mapování" nebo "oživení" dat.
+const menu: MenuItem[] = menuData.map(d => {
+  if (d.type === "food") return new Food(d.name, d.price, d.isLunch);
+  return new Drink(d.name, d.price, d.volume);
+});
 
-for (const data of menuData) {
-  if (data.type === "food") {
-    menuItems.push(new Food(data.name, data.price, data.isLunch));
-  } else if (data.type === "drink") {
-    menuItems.push(new Drink(data.name, data.price, data.volume));
-  }
-}
+// 2. Vytvoříme ukázkovou objednávku
+const mojeObjednavka = new Order();
 
-// 2. Testování a polymorfismus v konzoli
-console.log("===== TEST POLYMORFISMU: VÝPIS MENU =====");
-// Procházíme pole mixu instancí (Food i Drink) a voláme stejné metody
-for (const item of menuItems) {
-  console.log(`${item.getInfo()} => Vypočtená cena: ${item.getPrice().toFixed(2)} Kč`);
-}
+// Přidáme náhodné věci z menu (indexy odpovídají pořadí v data.ts)
+mojeObjednavka.add(menu[0], 2);  // 2x Hovězí vývar
+mojeObjednavka.add(menu[5], 1);  // 1x Svíčková
+mojeObjednavka.add(menu[25], 2); // 2x Aperol Spritz
+mojeObjednavka.add(menu[42], 1); // 1x Cappuccino
 
-// 3. Vytvoření a testování objednávek
-const order1 = new Order();
-order1.addItem(new OrderItem(menuItems[0], 2)); // 2x Svíčková
-order1.addItem(new OrderItem(menuItems[4], 3)); // 3x Pivo
-order1.setPayment(new CashPayment(order1.getTotalPrice()));
-order1.printOrder();
+// 3. Zobrazíme výsledek v konzoli
+mojeObjednavka.show();
 
-const order2 = new Order();
-order2.addItem(new OrderItem(menuItems[2], 1)); // 1x Cheeseburger
-order2.addItem(new OrderItem(menuItems[3], 1)); // 1x Kola
-order2.setPayment(new CardPayment(order2.getTotalPrice()));
-order2.printOrder();
+// 4. Provedeme platbu
+const platba = new CardPayment(mojeObjednavka.getTotal());
+platba.pay();
