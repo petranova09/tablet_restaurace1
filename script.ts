@@ -145,12 +145,6 @@ const menu: MenuItem[] = menuData.map(d => {
 // 2. Vytvoříme ukázkovou objednávku 
 const mojeObjednavka = new Order(); 
 
-// Přidáme náhodné věci z menu (indexy odpovídají pořadí v data.ts) 
-mojeObjednavka.add(menu[0], 2); // 2x Hovězí vývar 
-mojeObjednavka.add(menu[5], 1); // 1x Svíčková 
-mojeObjednavka.add(menu[25], 2); // 2x Aperol Spritz 
-mojeObjednavka.add(menu[42], 1); // 1x Cappuccino 
-
 // 3. Zobrazíme výsledek v konzoli 
 mojeObjednavka.show(); 
 
