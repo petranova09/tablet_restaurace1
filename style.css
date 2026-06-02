@@ -74,3 +74,69 @@ header p {
   font-weight: bold;
   color: #6a3b14;
 }
+
+/* STYLY PRO KOŠÍK A TLAČÍTKA */
+.cart-section {
+  margin-top: 60px;
+  background: #fff;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 5px 14px rgba(0,0,0,0.08);
+}
+
+#cart-list {
+  list-style: none;
+  margin-bottom: 20px;
+}
+
+#cart-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 18px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.empty-cart {
+  color: #888;
+  font-style: italic;
+}
+
+.cart-summary {
+  font-size: 24px;
+  font-weight: bold;
+  text-align: right;
+  color: #6a3b14;
+  margin-bottom: 25px;
+  padding-top: 15px;
+  border-top: 2px solid #6a3b14;
+}
+
+.payment-box h3 {
+  font-size: 20px;
+  margin-bottom: 15px;
+  color: #222;
+}
+
+.btn-pay {
+  background: #6a3b14;
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-right: 15px;
+  transition: 0.2s;
+}
+
+.btn-pay:hover {
+  background: #864d1d;
+  transform: translateY(-2px);
+}
+
+/* Kurzog pro klikatelné karty s jídlem */
+.card {
+  cursor: pointer;
+}
