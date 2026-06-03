@@ -99,7 +99,7 @@ console.log(`>>> PLATBA KARTOU: Autorizováno ${this.amount.toFixed(2)} Kč`);
 * Spravuje seznam položek a umí vypsat účtenku. 
 */ 
 class Order { 
-private list: OrderItem[] = []; 
+public list: OrderItem[] = []; 
 
 // Metoda pro přidání věci do objednávky 
 public add(item: MenuItem, count: number): void { 
@@ -142,12 +142,97 @@ const menu: MenuItem[] = menuData.map(d => {
   return new Drink(d.name, d.price, d.volume); 
 });
 
-// 2. Vytvoříme ukázkovou objednávku 
-const mojeObjednavka = new Order(); 
 
-// 3. Zobrazíme výsledek v konzoli 
-mojeObjednavka.show(); 
+// ========================================================= 
+// OVLÁDÁNÍ KOŠÍKU PRO WEB
+// ========================================================= 
 
-// 4. Provedeme platbu 
-const platba = new CardPayment(mojeObjednavka.getTotal()); 
-platba.pay();
+// 1. Vytvoříme prázdnou objednávku (na začátku je čistá, 0 Kč, nikde nic není)
+const aktualniObjednavka = new Order();
+
+// 2. Najdeme prvky na stránce, kam budeme později vypisovat
+const cartList = document.getElementById("cart-list")!;
+const cartTotal = document.getElementById("cart-total")!;
+
+(window as any).pridejDoKosiku = function(index: number) {
+  const vybraneJidlo = menu[index]; 
+
+  if (vybraneJidlo) {
+    aktualniObjednavka.add(vybraneJidlo, 1);
+    vypisKosikNaWeb();
+  }
+}
+
+// 3. Počkáme, až se načte web, a propojíme klikání
+document.addEventListener("DOMContentLoaded", () => {
+  
+  // Najdeme všechny karty `.card` na stránce (přesně v tom pořadí, jak jdou v HTML za sebou)
+  const kartyJidel = document.querySelectorAll(".card");
+
+  // Projdeme kartu po kartě. JavaScript nám k tomu dá automaticky i pořadové číslo (index)
+  kartyJidel.forEach((karta, index) => {
+    
+    // Každé kartě nasadíme ucho, které poslouchá na kliknutí
+    karta.addEventListener("click", () => {
+      
+      // Když uživatel klikne, vezmeme jídlo ze stejné pozice v našem programovém poli 'menu'
+      const vybraneJidlo = menu[index]; 
+
+      if (vybraneJidlo) {
+        // Teprve TEĎ, když uživatel SÁM kliknul, přidáme 1 ks do objednávky
+        aktualniObjednavka.add(vybraneJidlo, 1);
+        
+        // Vypíšeme aktuální stav košíku na obrazovku
+        vypisKosikNaWeb();
+      }
+    });
+  });
+
+  // OVLÁDÁNÍ PLATBY HOTOVOSTÍ
+  document.getElementById("btn-cash")?.addEventListener("click", () => {
+    if (aktualniObjednavka.getTotal() === 0) return alert("Košík je prázdný!");
+    
+    const platba = new CashPayment(aktualniObjednavka.getTotal());
+    platba.pay(); // Zápis do konzole
+    
+    alert(`Zaplaceno hotovostí: ${aktualniObjednavka.getTotal().toFixed(2)} Kč.`);
+    vynulujKosik();
+  });
+
+  // OVLÁDÁNÍ PLATBY KARTOU
+  document.getElementById("btn-card")?.addEventListener("click", () => {
+    if (aktualniObjednavka.getTotal() === 0) return alert("Košík je prázdný!");
+    
+    const platba = new CardPayment(aktualniObjednavka.getTotal());
+    platba.pay(); // Zápis do konzole
+    
+    alert(`Zaplaceno kartou: ${aktualniObjednavka.getTotal().toFixed(2)} Kč.`);
+    vynulujKosik();
+  });
+});
+
+
+
+// Pomocná funkce, která vezme to, co uživatel naklikal, a vykreslí to do košíku
+function vypisKosikNaWeb() {
+  cartList.innerHTML = ""; // Vyčistíme starý text v košíku
+
+  // Vezmeme položky, co uživatel naklikal, a uděláme z nich řádky v HTML
+  aktualniObjednavka.list.forEach(polozka => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <span>${polozka.item.getInfo()} (x${polozka.quantity})</span>
+      <strong>${polozka.getSubtotal().toFixed(2)} Kč</strong>
+    `;
+    cartList.appendChild(li);
+  });
+
+  // Přepíšeme celkovou částku na webu
+  cartTotal.innerText = `${aktualniObjednavka.getTotal().toFixed(2)} Kč`;
+}
+
+// Funkce, která po úspěšném zaplacení vyprázdní košík pro dalšího zákazníka
+function vynulujKosik() {
+  aktualniObjednavka.list = [];
+  vypisKosikNaWeb();
+}
