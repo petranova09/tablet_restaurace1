@@ -1,289 +1,377 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>Hostinec Na Huse</title>
 
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- DŮLEŽITÉ -->
+  <!-- musíš mít zkompilovaný TS -> JS -->
+ 
 </head>
 
 <body>
 
-    <section class="cart-section">
+  <!-- KOŠÍK -->
+  <section class="cart-section">
+
     <h2>Nákupní košík</h2>
+
     <div class="cart-box">
+
       <ul id="cart-list">
-        <li class="empty-cart">Košík je zatím prázdný. Kliknutím na jídlo ho přidáte.</li>
+        <li class="empty-cart">
+          Košík je zatím prázdný.
+        </li>
       </ul>
+
       <div class="cart-summary">
-        <p>Celkem k úhradě: <span id="cart-total">0 Kč</span></p>
+        Celkem:
+        <span id="cart-total">0 Kč</span>
       </div>
-      
+
       <div class="payment-box">
-        <h3>Vyberte způsob platby:</h3>
-        <button id="btn-cash" class="btn-pay">Platit hotovostí</button>
-        <button id="btn-card" class="btn-pay">Platit kartou</button>
+        <h3>Způsob platby</h3>
+
+        <button id="btn-cash" class="btn-pay">
+          Platba hotově
+        </button>
+
+        <button id="btn-card" class="btn-pay">
+          Platba kartou
+        </button>
       </div>
+
     </div>
   </section>
 
-<div class="container">
+  <!-- OBSAH -->
+  <div class="container">
 
-  <header>
-    <h1>HOSTINEC NA HUSE</h1>
-    <p>Restaurant objednávkový systém</p>
-  </header>
+    <header>
+      <h1>HOSTINEC NA HUSE</h1>
+      <p>Restaurant objednávkový systém</p>
+    </header>
 
-  <section class="category">
-    <h2>Polévky</h2>
+    <!-- POLÉVKY -->
+    <section class="category">
 
-    <div class="menu-grid">
-      <div class="card" onclick="pridejDoKosiku(0)">
-        <h3>Hovězí vývar s nudlemi</h3>
-        <span>45 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(1)">
-        <h3>Česnečka se sýrem</h3>
-        <span>50 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(2)">
-        <h3>Gulášová polévka</h3>
-        <span>65 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(3)">
-        <h3>Kulajda</h3>
-        <span>60 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(4)">
-        <h3>Rajská polévka</h3>
-        <span>45 Kč</span>
-      </div>
-    </div>
-  </section>
+      <h2>Polévky</h2>
 
-  <section class="category">
-    <h2>Hlavní jídla</h2>
+      <div class="menu-grid">
 
-    <div class="menu-grid">
-      <div class="card" onclick="pridejDoKosiku(5)">
-        <h3>Svíčková na smetaně</h3>
-        <span>189 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(6)">
-        <h3>Rajská omáčka</h3>
-        <span>165 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(7)">
-        <h3>Hovězí guláš</h3>
-        <span>175 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(8)">
-        <h3>Vepřové výpečky</h3>
-        <span>179 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(9)">
-        <h3>Kuřecí řízek</h3>
-        <span>155 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(10)">
-        <h3>Smažený sýr</h3>
-        <span>145 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(11)">
-        <h3>Pečené kuřecí stehno</h3>
-        <span>139 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(12)">
-        <h3>Plněné knedlíky</h3>
-        <span>159 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(13)">
-        <h3>Segedínský guláš</h3>
-        <span>169 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(14)">
-        <h3>Čočka na kyselo</h3>
-        <span>125 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(15)">
-        <h3>Cheeseburger</h3>
-        <span>195 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(16)">
-        <h3>Bacon Burger</h3>
-        <span>215 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(17)">
-        <h3>Pizza Margherita</h3>
-        <span>160 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(18)">
-        <h3>Pizza Hawaii</h3>
-        <span>185 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(19)">
-        <h3>Těstoviny Carbonara</h3>
-        <span>175 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(20)">
-        <h3>Hovězí Steak</h3>
-        <span>350 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(21)">
-        <h3>Grilovaný losos</h3>
-        <span>295 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(22)">
-        <h3>Caesar salát</h3>
-        <span>185 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(23)">
-        <h3>Tortilla s kuřecím</h3>
-        <span>165 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(24)">
-        <h3>Smažené žampiony</h3>
-        <span>140 Kč</span>
-      </div>
-    </div>
-  </section>
+        <div class="card">
+          <h3>Hovězí vývar s nudlemi</h3>
+          <span>45 Kč</span>
+        </div>
 
-  <section class="category">
-    <h2>Aperitivy a koktejly</h2>
+        <div class="card">
+          <h3>Česnečka se sýrem</h3>
+          <span>50 Kč</span>
+        </div>
 
-    <div class="menu-grid">
-      <div class="card" onclick="pridejDoKosiku(25)">
-        <h3>Aperol Spritz</h3>
-        <span>115 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(26)">
-        <h3>Gin Tonic</h3>
-        <span>125 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(27)">
-        <h3>Mojito</h3>
-        <span>135 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(28)">
-        <h3>Martini Dry</h3>
-        <span>85 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(29)">
-        <h3>Prosecco</h3>
-        <span>75 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(30)">
-        <h3>Campari</h3>
-        <span>90 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(31)">
-        <h3>Cuba Libre</h3>
-        <span>120 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(32)">
-        <h3>Margarita</h3>
-        <span>145 Kč</span>
-      </div>
-    </div>
-  </section>
+        <div class="card">
+          <h3>Gulášová polévka</h3>
+          <span>65 Kč</span>
+        </div>
 
-  <section class="category">
-    <h2>Káva</h2>
+        <div class="card">
+          <h3>Kulajda</h3>
+          <span>60 Kč</span>
+        </div>
 
-    <div class="menu-grid">
-      <div class="card" onclick="pridejDoKosiku(33)">
-        <h3>Espresso</h3>
-        <span>45 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(34)">
-        <h3>Espresso Lungo</h3>
-        <span>45 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(35)">
-        <h3>Espresso Doppio</h3>
-        <span>65 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(36)">
-        <h3>Cappuccino</h3>
-        <span>55 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(37)">
-        <h3>Caffé Latte Macchiato</h3>
-        <span>65 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(38)">
-        <h3>Flat White</h3>
-        <span>75 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(39)">
-        <h3>Americano</h3>
-        <span>50 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(40)">
-        <h3>Vídeňská káva</h3>
-        <span>60 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(41)">
-        <h3>Alžírská káva</h3>
-        <span>75 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(42)">
-        <h3>Ledové Caffé Latte</h3>
-        <span>70 Kč</span>
-      </div>
-    </div>
-  </section>
+        <div class="card">
+          <h3>Rajská polévka</h3>
+          <span>45 Kč</span>
+        </div>
 
-  <section class="category">
-    <h2>Nápoje</h2>
+      </div>
+    </section>
 
-    <div class="menu-grid">
-      <div class="card" onclick="pridejDoKosiku(43)">
-        <h3>Bílé víno</h3>
-        <span>55 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(44)">
-        <h3>Červené víno</h3>
-        <span>55 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(45)">
-        <h3>Kola</h3>
-        <span>45 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(46)">
-        <h3>Kofola</h3>
-        <span>35 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(47)">
-        <h3>Pivo 11°</h3>
-        <span>52 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(48)">
-        <h3>Pivo 12°</h3>
-        <span>58 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(49)">
-        <h3>Nealko pivo</h3>
-        <span>48 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(50)">
-        <h3>Domácí limonáda</h3>
-        <span>65 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(51)">
-        <h3>Voda neperlivá</h3>
-        <span>30 Kč</span>
-      </div>
-      <div class="card" onclick="pridejDoKosiku(52)">
-        <h3>Svařené víno</h3>
-        <span>65 Kč</span>
-      </div>
-    </div>
-  </section>
+    <!-- HLAVNÍ JÍDLA -->
+    <section class="category">
 
-</div>
+      <h2>Hlavní jídla</h2>
 
+      <div class="menu-grid">
+
+        <div class="card">
+          <h3>Svíčková na smetaně</h3>
+          <span>189 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Rajská omáčka</h3>
+          <span>165 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Hovězí guláš</h3>
+          <span>175 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Vepřové výpečky</h3>
+          <span>179 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Kuřecí řízek</h3>
+          <span>155 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Smažený sýr</h3>
+          <span>145 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Pečené kuřecí stehno</h3>
+          <span>139 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Plněné knedlíky</h3>
+          <span>159 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Segedínský guláš</h3>
+          <span>169 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Čočka na kyselo</h3>
+          <span>125 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Cheeseburger</h3>
+          <span>195 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Bacon Burger</h3>
+          <span>215 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Pizza Margherita</h3>
+          <span>160 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Pizza Hawaii</h3>
+          <span>185 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Těstoviny Carbonara</h3>
+          <span>175 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Hovězí Steak</h3>
+          <span>350 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Grilovaný losos</h3>
+          <span>295 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Caesar salát</h3>
+          <span>185 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Tortilla s kuřecím</h3>
+          <span>165 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Smažené žampiony</h3>
+          <span>140 Kč</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- APERITIVY -->
+    <section class="category">
+
+      <h2>Aperitivy a koktejly</h2>
+
+      <div class="menu-grid">
+
+        <div class="card">
+          <h3>Aperol Spritz</h3>
+          <span>115 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Gin Tonic</h3>
+          <span>125 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Mojito</h3>
+          <span>135 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Martini Dry</h3>
+          <span>85 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Prosecco</h3>
+          <span>75 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Campari</h3>
+          <span>90 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Cuba Libre</h3>
+          <span>120 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Margarita</h3>
+          <span>145 Kč</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- KÁVA -->
+    <section class="category">
+
+      <h2>Káva</h2>
+
+      <div class="menu-grid">
+
+        <div class="card">
+          <h3>Espresso</h3>
+          <span>45 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Espresso Lungo</h3>
+          <span>45 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Espresso Doppio</h3>
+          <span>65 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Cappuccino</h3>
+          <span>55 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Caffé Latte Macchiato</h3>
+          <span>65 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Flat White</h3>
+          <span>75 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Americano</h3>
+          <span>50 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Vídeňská káva</h3>
+          <span>60 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Alžírská káva</h3>
+          <span>75 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Ledové Caffé Latte</h3>
+          <span>70 Kč</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- NÁPOJE -->
+    <section class="category">
+
+      <h2>Nápoje</h2>
+
+      <div class="menu-grid">
+
+        <div class="card">
+          <h3>Bílé víno</h3>
+          <span>55 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Červené víno</h3>
+          <span>55 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Kola</h3>
+          <span>45 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Kofola</h3>
+          <span>35 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Pivo 11°</h3>
+          <span>52 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Pivo 12°</h3>
+          <span>58 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Nealko pivo</h3>
+          <span>48 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Domácí limonáda</h3>
+          <span>65 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Voda neperlivá</h3>
+          <span>30 Kč</span>
+        </div>
+
+        <div class="card">
+          <h3>Svařené víno</h3>
+          <span>65 Kč</span>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+ <script type="module" src="script.js" defer></script>
 </body>
 </html>
