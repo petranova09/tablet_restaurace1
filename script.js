@@ -1,203 +1,149 @@
-import { menuData } from './data.js';
-/** * ABSTRAKTNÍ BÁZOVÁ TŘÍDA
-*/
-class MenuItem {
-    name;
-    basePrice;
-    constructor(name, basePrice) {
-        this.name = name;
-        this.basePrice = basePrice;
-        if (name === "")
-            throw new Error("Položka musí mít název!");
-        if (basePrice <= 0)
-            throw new Error("Cena musí být kladné číslo!");
-    }
-}
-/** * TŘÍDA PRO JÍDLO A POLÉVKY
-*/
-class Food extends MenuItem {
-    isLunch;
-    constructor(name, price, isLunch) {
-        super(name, price);
-        this.isLunch = isLunch;
-    }
-    getPrice() {
-        return this.isLunch ? this.basePrice * 0.9 : this.basePrice;
-    }
-    getInfo() {
-        const prefix = this.basePrice < 70 ? " Polévka" : " Jídlo";
-        return `${prefix}: ${this.name}`;
-    }
-}
-/** * TŘÍDA PRO NÁPOJE A APERITIVY
-*/
-class Drink extends MenuItem {
-    volume;
-    constructor(name, price, volume) {
-        super(name, price);
-        this.volume = volume;
-    }
-    getPrice() {
-        return this.volume > 0.4 ? this.basePrice + 5 : this.basePrice;
-    }
-    getInfo() {
-        const prefix = this.name.includes("Aperol") || this.name.includes("Gin") ? " Drink" : " Pití";
-        return `${prefix}: ${this.name} (${this.volume}l)`;
-    }
-}
-/** * POMOCNÁ TŘÍDA PRO POLOŽKU V KOŠÍKU
-*/
-class OrderItem {
-    item;
-    quantity;
-    constructor(item, quantity) {
-        this.item = item;
-        this.quantity = quantity;
-        if (quantity <= 0)
-            throw new Error("Množství musí být aspoň 1 ks!");
-    }
-    getSubtotal() {
-        return this.item.getPrice() * this.quantity;
-    }
-}
-/** * TŘÍDA PRO PLATBY
-*/
-class Payment {
-    amount;
-    constructor(amount) {
-        this.amount = amount;
-    }
-}
-class CashPayment extends Payment {
-    pay() {
-        console.log(`>>> HOTOVOSTNÍ PLATBA: Přijato ${this.amount.toFixed(2)} Kč`);
-    }
-}
-class CardPayment extends Payment {
-    pay() {
-        console.log(`>>> PLATBA KARTOU: Autorizováno ${this.amount.toFixed(2)} Kč`);
-    }
-}
-/** * TŘÍDA PRO CELOU OBJEDNÁVKU
-*/
-class Order {
-    list = [];
-    add(item, count) {
-        this.list.push(new OrderItem(item, count));
-    }
-    getTotal() {
-        return this.list.reduce((sum, current) => sum + current.getSubtotal(), 0);
-    }
-    // TADY JE TVÁ METODA PRO VÝPIS ÚČTENKY
-    show() {
-        console.log("\n==============================");
-        console.log(" HOSTINEC NA HUSE ");
-        console.log("==============================");
-        this.list.forEach(i => {
-            console.log(`${i.item.getInfo()}`);
-            console.log(` ${i.quantity} ks x ${i.item.getPrice().toFixed(2)} Kč = ${i.getSubtotal().toFixed(2)} Kč`);
-        });
-        console.log("------------------------------");
-        console.log(`CELKEM K ÚHRADĚ: ${this.getTotal().toFixed(2)} Kč`);
-        console.log("==============================\n");
-    }
-}
-// ========================================================= 
-// SPUŠTĚNÍ A TESTOVÁNÍ (Oživování dat) 
-// ========================================================= 
-const menu = menuData.map(d => {
-    if (d.type === "food" || d.type === "polevka") {
-        return new Food(d.name, d.price, d.isLunch);
-    }
-    return new Drink(d.name, d.price, d.volume);
-});
 // =========================================================
-// OVLÁDÁNÍ KOŠÍKU PRO WEB
+// MENU DATA – přímo zde, žádný import
 // =========================================================
-const aktualniObjednavka = new Order();
-const cartList = document.getElementById("cart-list");
-const cartTotal = document.getElementById("cart-total");
-// Klikání na jídla
-const kartyJidel = document.querySelectorAll(".card");
-kartyJidel.forEach((karta, index) => {
-    karta.addEventListener("click", () => {
-        const vybraneJidlo = menu[index];
-        if (vybraneJidlo) {
-            // ZJIŠTĚNÍ KOLIK KUSŮ CHCE UŽIVATEL
-            const pocetText = prompt("Kolik kusů chcete přidat?", "1");
-            if (!pocetText)
-                return;
-            const pocet = parseInt(pocetText);
-            if (isNaN(pocet) || pocet <= 0) {
-                alert("Neplatné množství!");
-                return;
-            }
-            aktualniObjednavka.add(vybraneJidlo, pocet);
-            vypisKosikNaWeb();
-        }
-    });
-});
-// PLATBA HOTOVĚ
-document.getElementById("btn-cash")?.addEventListener("click", () => {
-    if (aktualniObjednavka.getTotal() === 0) {
-        alert("Košík je prázdný!");
-        return;
-    }
-    aktualniObjednavka.show();
-    const platba = new CashPayment(aktualniObjednavka.getTotal());
-    platba.pay();
-    alert(`Zaplaceno hotovostí: ${aktualniObjednavka
-        .getTotal()
-        .toFixed(2)} Kč`);
-    vynulujKosik();
-});
-// PLATBA KARTOU
-document.getElementById("btn-card")?.addEventListener("click", () => {
-    if (aktualniObjednavka.getTotal() === 0) {
-        alert("Košík je prázdný!");
-        return;
-    }
-    aktualniObjednavka.show();
-    const platba = new CardPayment(aktualniObjednavka.getTotal());
-    platba.pay();
-    alert(`Zaplaceno kartou: ${aktualniObjednavka
-        .getTotal()
-        .toFixed(2)} Kč`);
-    vynulujKosik();
-});
-// =========================================================
-// VYKRESLENÍ KOŠÍKU
-// =========================================================
-function vypisKosikNaWeb() {
-    cartList.innerHTML = "";
-    if (aktualniObjednavka.list.length === 0) {
-        cartList.innerHTML = `
-      <li class="empty-cart">
-        Košík je zatím prázdný.
-      </li>
-    `;
-    }
-    aktualniObjednavka.list.forEach(polozka => {
-        const li = document.createElement("li");
-        li.innerHTML = `
-      <span>
-        ${polozka.item.getInfo()} 
-        (x${polozka.quantity})
-      </span>
+const menuData = [
+  { type: "polevka", name: "Hovězí vývar s nudlemi", price: 45 },
+  { type: "polevka", name: "Česnečka se sýrem", price: 50 },
+  { type: "polevka", name: "Gulášová polévka", price: 65 },
+  { type: "polevka", name: "Kulajda", price: 60 },
+  { type: "polevka", name: "Rajská polévka", price: 45 },
+  { type: "food", name: "Svíčková na smetaně", price: 189 },
+  { type: "food", name: "Rajská omáčka", price: 165 },
+  { type: "food", name: "Hovězí guláš", price: 175 },
+  { type: "food", name: "Vepřové výpečky", price: 179 },
+  { type: "food", name: "Kuřecí řízek", price: 155 },
+  { type: "food", name: "Smažený sýr", price: 145 },
+  { type: "food", name: "Pečené kuřecí stehno", price: 139 },
+  { type: "food", name: "Plněné knedlíky", price: 159 },
+  { type: "food", name: "Segedínský guláš", price: 169 },
+  { type: "food", name: "Čočka na kyselo", price: 125 },
+  { type: "food", name: "Cheeseburger", price: 195 },
+  { type: "food", name: "Bacon Burger", price: 215 },
+  { type: "food", name: "Pizza Margherita", price: 160 },
+  { type: "food", name: "Pizza Hawaii", price: 185 },
+  { type: "food", name: "Těstoviny Carbonara", price: 175 },
+  { type: "food", name: "Hovězí Steak", price: 350 },
+  { type: "food", name: "Grilovaný losos", price: 295 },
+  { type: "food", name: "Caesar salát", price: 185 },
+  { type: "food", name: "Tortilla s kuřecím", price: 165 },
+  { type: "food", name: "Smažené žampiony", price: 140 },
+  { type: "aperitiv", name: "Aperol Spritz", price: 115, volume: 0.25 },
+  { type: "aperitiv", name: "Gin Tonic", price: 125, volume: 0.3 },
+  { type: "aperitiv", name: "Mojito", price: 135, volume: 0.3 },
+  { type: "aperitiv", name: "Martini Dry", price: 85, volume: 0.1 },
+  { type: "aperitiv", name: "Prosecco", price: 75, volume: 0.1 },
+  { type: "aperitiv", name: "Campari", price: 90, volume: 0.1 },
+  { type: "aperitiv", name: "Cuba Libre", price: 120, volume: 0.3 },
+  { type: "aperitiv", name: "Margarita", price: 145, volume: 0.15 },
+  { type: "kava", name: "Espresso", price: 45, volume: 0.03 },
+  { type: "kava", name: "Espresso Lungo", price: 45, volume: 0.06 },
+  { type: "kava", name: "Espresso Doppio", price: 65, volume: 0.06 },
+  { type: "kava", name: "Cappuccino", price: 55, volume: 0.2 },
+  { type: "kava", name: "Caffé Latte Macchiato", price: 65, volume: 0.3 },
+  { type: "kava", name: "Flat White", price: 75, volume: 0.18 },
+  { type: "kava", name: "Americano", price: 50, volume: 0.15 },
+  { type: "kava", name: "Vídeňská káva", price: 60, volume: 0.2 },
+  { type: "kava", name: "Alžírská káva", price: 75, volume: 0.2 },
+  { type: "kava", name: "Ledové Caffé Latte", price: 70, volume: 0.3 },
+  { type: "drink", name: "Bílé víno", price: 55, volume: 0.2 },
+  { type: "drink", name: "Červené víno", price: 55, volume: 0.2 },
+  { type: "drink", name: "Kola", price: 45, volume: 0.5 },
+  { type: "drink", name: "Kofola", price: 35, volume: 0.5 },
+  { type: "drink", name: "Pivo 11°", price: 52, volume: 0.5 },
+  { type: "drink", name: "Pivo 12°", price: 58, volume: 0.5 },
+  { type: "drink", name: "Nealko pivo", price: 48, volume: 0.5 },
+  { type: "drink", name: "Domácí limonáda", price: 65, volume: 0.4 },
+  { type: "drink", name: "Voda neperlivá", price: 30, volume: 0.5 },
+  { type: "drink", name: "Svařené víno", price: 65, volume: 0.2 },
+];
 
-      <strong>
-        ${polozka.getSubtotal().toFixed(2)} Kč
-      </strong>
-    `;
-        cartList.appendChild(li);
-    });
-    cartTotal.innerText =
-        `${aktualniObjednavka.getTotal().toFixed(2)} Kč`;
-}
 // =========================================================
-// VYNULOVÁNÍ KOŠÍKU
+// POMOCNÉ FUNKCE
 // =========================================================
-function vynulujKosik() {
-    aktualniObjednavka.list = [];
-    vypisKosikNaWeb();
+
+function getPrice(item) {
+  if (item.type === "drink" && item.volume > 0.4) return item.price + 5;
+  return item.price;
 }
+
+function getInfo(item) {
+  const prefixes = { polevka: "Polevka", food: "Jidlo", aperitiv: "Aperitiv", kava: "Kava", drink: "Napoj" };
+  const prefix = prefixes[item.type] ?? "Polozka";
+  if (item.volume !== undefined) return `${prefix}: ${item.name} (${item.volume} l)`;
+  return `${prefix}: ${item.name}`;
+}
+
+// =========================================================
+// STAV KOŠÍKU
+// =========================================================
+
+let kosik = [];
+
+function getTotal() {
+  return kosik.reduce((sum, e) => sum + getPrice(e.item) * e.quantity, 0);
+}
+
+function vypisKosik() {
+  const cartList = document.getElementById("cart-list");
+  const cartTotal = document.getElementById("cart-total");
+  cartList.innerHTML = "";
+
+  if (kosik.length === 0) {
+    cartList.innerHTML = `<li class="empty-cart">Košík je zatím prázdný.</li>`;
+    cartTotal.innerText = "0 Kč";
+    return;
+  }
+
+  kosik.forEach(e => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span>${getInfo(e.item)} (x${e.quantity})</span><strong>${(getPrice(e.item) * e.quantity).toFixed(2)} Kc</strong>`;
+    cartList.appendChild(li);
+  });
+
+  cartTotal.innerText = `${getTotal().toFixed(2)} Kc`;
+}
+
+// =========================================================
+// KLIKÁNÍ NA KARTY
+// =========================================================
+
+document.querySelectorAll(".card").forEach(function(karta, index) {
+  karta.addEventListener("click", function() {
+    const item = menuData[index];
+    if (!item) return;
+
+    const pocetText = prompt("Kolik kusů chcete přidat?", "1");
+    if (!pocetText) return;
+
+    const pocet = parseInt(pocetText);
+    if (isNaN(pocet) || pocet <= 0) {
+      alert("Neplatné množství!");
+      return;
+    }
+
+    kosik.push({ item: item, quantity: pocet });
+    vypisKosik();
+  });
+});
+
+// =========================================================
+// PLATBY
+// =========================================================
+
+document.getElementById("btn-cash").addEventListener("click", function() {
+  if (kosik.length === 0) { alert("Košík je prazdný!"); return; }
+  const total = getTotal();
+  console.log("PLATBA HOTOVOSTI: " + total.toFixed(2) + " Kč");
+  alert("Zaplaceno hotovosti: " + total.toFixed(2) + " Kč");
+  kosik = [];
+  vypisKosik();
+});
+
+document.getElementById("btn-card").addEventListener("click", function() {
+  if (kosik.length === 0) { alert("Košík je prazdný!"); return; }
+  const total = getTotal();
+  console.log("PLATBA KARTOU: " + total.toFixed(2) + " Kč");
+  alert("Zaplaceno kartou: " + total.toFixed(2) + " Kč");
+  kosik = [];
+  vypisKosik();
+});

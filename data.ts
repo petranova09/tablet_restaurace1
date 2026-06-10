@@ -1,7 +1,3 @@
-/**
- * Definice typu pro naše data. 
- * Nyní máme perfektně oddělené polévky, jídla, aperitivy, kávy i běžné nápoje.
- */
 export type MenuData =
   | { type: "polevka"; name: string; price: number; isLunch: boolean }
   | { type: "food"; name: string; price: number; isLunch: boolean }
