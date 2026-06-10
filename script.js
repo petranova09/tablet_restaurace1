@@ -1,6 +1,3 @@
-// =========================================================
-// MENU DATA – přímo zde, žádný import
-// =========================================================
 const menuData = [
   { type: "polevka", name: "Hovězí vývar s nudlemi", price: 45 },
   { type: "polevka", name: "Česnečka se sýrem", price: 50 },
@@ -57,50 +54,85 @@ const menuData = [
   { type: "drink", name: "Svařené víno", price: 65, volume: 0.2 },
 ];
 
-// =========================================================
-// POMOCNÉ FUNKCE
-// =========================================================
-
 function getPrice(item) {
   if (item.type === "drink" && item.volume > 0.4) return item.price + 5;
   return item.price;
 }
 
 function getInfo(item) {
-  const prefixes = { polevka: "Polevka", food: "Jidlo", aperitiv: "Aperitiv", kava: "Kava", drink: "Napoj" };
-  const prefix = prefixes[item.type] ?? "Polozka";
-  if (item.volume !== undefined) return `${prefix}: ${item.name} (${item.volume} l)`;
-  return `${prefix}: ${item.name}`;
+  const prefixes = { polevka: "Polévka", food: "Jídlo", aperitiv: "Aperitiv", kava: "Káva", drink: "Nápoj" };
+  const prefix = prefixes[item.type] ?? "Položka";
+  if (item.volume !== undefined) return prefix + ": " + item.name + " (" + item.volume + " l)";
+  return prefix + ": " + item.name;
 }
 
 // =========================================================
 // STAV KOŠÍKU
 // =========================================================
 
-let kosik = [];
+var kosik = [];
 
 function getTotal() {
-  return kosik.reduce((sum, e) => sum + getPrice(e.item) * e.quantity, 0);
+  return kosik.reduce(function(sum, e) { return sum + getPrice(e.item) * e.quantity; }, 0);
 }
 
 function vypisKosik() {
-  const cartList = document.getElementById("cart-list");
-  const cartTotal = document.getElementById("cart-total");
+  var cartList = document.getElementById("cart-list");
+  var cartTotal = document.getElementById("cart-total");
   cartList.innerHTML = "";
 
   if (kosik.length === 0) {
-    cartList.innerHTML = `<li class="empty-cart">Košík je zatím prázdný.</li>`;
+    cartList.innerHTML = '<li class="empty-cart">Košík je zatím prázdný.</li>';
     cartTotal.innerText = "0 Kč";
     return;
   }
 
-  kosik.forEach(e => {
-    const li = document.createElement("li");
-    li.innerHTML = `<span>${getInfo(e.item)} (x${e.quantity})</span><strong>${(getPrice(e.item) * e.quantity).toFixed(2)} Kc</strong>`;
+  kosik.forEach(function(e) {
+    var li = document.createElement("li");
+    li.innerHTML = "<span>" + getInfo(e.item) + " (x" + e.quantity + ")</span><strong>" + (getPrice(e.item) * e.quantity).toFixed(2) + " Kč</strong>";
     cartList.appendChild(li);
   });
 
-  cartTotal.innerText = `${getTotal().toFixed(2)} Kc`;
+  cartTotal.innerText = getTotal().toFixed(2) + " Kč";
+}
+
+// =========================================================
+// ÚČTENKA – overlay
+// =========================================================
+
+function zobrazUctenku(metodaPlatby) {
+  var now = new Date();
+  var datum = now.toLocaleDateString("cs-CZ");
+  var cas = now.toHours !== undefined ? now.toLocaleTimeString("cs-CZ") : now.toLocaleTimeString("cs-CZ");
+
+  // Sestavení řádků účtenky
+  var radky = "";
+  kosik.forEach(function(e) {
+    var subtotal = (getPrice(e.item) * e.quantity).toFixed(2);
+    radky += '<tr><td>' + e.item.name + '</td><td>' + e.quantity + ' ks</td><td>' + getPrice(e.item).toFixed(2) + ' Kč</td><td>' + subtotal + ' Kč</td></tr>';
+  });
+
+  var overlay = document.createElement("div");
+  overlay.id = "uctenka-overlay";
+  overlay.innerHTML =
+    '<div id="uctenka-box">' +
+      '<h2>HOSTINEC NA HUSE</h2>' +
+      '<p class="uctenka-podtitul">Účtenka</p>' +
+      '<p class="uctenka-datum">' + datum + ' &nbsp;|&nbsp; ' + cas + '</p>' +
+      '<table class="uctenka-table">' +
+        '<thead><tr><th>Položka</th><th>Počet</th><th>Cena/ks</th><th>Celkem</th></tr></thead>' +
+        '<tbody>' + radky + '</tbody>' +
+      '</table>' +
+      '<div class="uctenka-total">Celkem k úhradě: <strong>' + getTotal().toFixed(2) + ' Kč</strong></div>' +
+      '<div class="uctenka-platba">Způsob platby: <strong>' + metodaPlatby + '</strong></div>' +
+      '<button id="uctenka-zavrit">Zavřít účtenku</button>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+
+  document.getElementById("uctenka-zavrit").addEventListener("click", function() {
+    document.body.removeChild(overlay);
+  });
 }
 
 // =========================================================
@@ -109,13 +141,13 @@ function vypisKosik() {
 
 document.querySelectorAll(".card").forEach(function(karta, index) {
   karta.addEventListener("click", function() {
-    const item = menuData[index];
+    var item = menuData[index];
     if (!item) return;
 
-    const pocetText = prompt("Kolik kusů chcete přidat?", "1");
+    var pocetText = prompt("Kolik kusů chcete přidat?\n" + item.name + " – " + getPrice(item) + " Kč", "1");
     if (!pocetText) return;
 
-    const pocet = parseInt(pocetText);
+    var pocet = parseInt(pocetText);
     if (isNaN(pocet) || pocet <= 0) {
       alert("Neplatné množství!");
       return;
@@ -131,19 +163,15 @@ document.querySelectorAll(".card").forEach(function(karta, index) {
 // =========================================================
 
 document.getElementById("btn-cash").addEventListener("click", function() {
-  if (kosik.length === 0) { alert("Košík je prazdný!"); return; }
-  const total = getTotal();
-  console.log("PLATBA HOTOVOSTI: " + total.toFixed(2) + " Kč");
-  alert("Zaplaceno hotovosti: " + total.toFixed(2) + " Kč");
+  if (kosik.length === 0) { alert("Košík je prázdný!"); return; }
+  zobrazUctenku("Hotově");
   kosik = [];
   vypisKosik();
 });
 
 document.getElementById("btn-card").addEventListener("click", function() {
-  if (kosik.length === 0) { alert("Košík je prazdný!"); return; }
-  const total = getTotal();
-  console.log("PLATBA KARTOU: " + total.toFixed(2) + " Kč");
-  alert("Zaplaceno kartou: " + total.toFixed(2) + " Kč");
+  if (kosik.length === 0) { alert("Košík je prázdný!"); return; }
+  zobrazUctenku("Kartou");
   kosik = [];
   vypisKosik();
 });

@@ -142,3 +142,107 @@ header p {
  
 }
 
+/*ÚČTENKA*/
+
+#uctenka-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+#uctenka-box {
+  background: #fff;
+  border-radius: 18px;
+  padding: 40px 48px;
+  max-width: 560px;
+  width: 90%;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+#uctenka-box h2 {
+  font-size: 30px;
+  color: #6a3b14;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.uctenka-podtitul {
+  font-size: 15px;
+  color: #888;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.uctenka-datum {
+  font-size: 14px;
+  color: #aaa;
+  margin-bottom: 24px;
+}
+
+.uctenka-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.uctenka-table th {
+  border-bottom: 2px solid #6a3b14;
+  padding: 8px 6px;
+  font-size: 14px;
+  color: #6a3b14;
+}
+
+.uctenka-table td {
+  padding: 8px 6px;
+  font-size: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.uctenka-table td:nth-child(2),
+.uctenka-table td:nth-child(3),
+.uctenka-table td:nth-child(4),
+.uctenka-table th:nth-child(2),
+.uctenka-table th:nth-child(3),
+.uctenka-table th:nth-child(4) {
+  text-align: right;
+}
+
+.uctenka-total {
+  font-size: 20px;
+  font-weight: bold;
+  color: #6a3b14;
+  border-top: 2px solid #6a3b14;
+  padding-top: 14px;
+  margin-bottom: 8px;
+}
+
+.uctenka-platba {
+  font-size: 15px;
+  color: #555;
+  margin-bottom: 28px;
+}
+
+#uctenka-zavrit {
+  background: #6a3b14;
+  color: white;
+  border: none;
+  padding: 13px 36px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#uctenka-zavrit:hover {
+  background: #864d1d;
+  transform: translateY(-2px);
+}
